@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+*.key
+*.log
+private/
+*.png
+*.jpg
+*.mp4
+*.blend
+
