@@ -276,3 +276,146 @@ async function publishBanner(reset){
 $('#setBanner').onclick=()=>publishBanner(false)
 $('#resetBanner').onclick=()=>publishBanner(true)
 
+const portrait=$('#portraitDialog'),picker=$('#pickPortrait'),statusText=$('#slotStatus')
+const defaults=['Atlas','Nexi','Milky','Arcan'].map((name,i)=>({name,tint:['#ffbf7e','#b6bcff','#96e2f2','#ffb6ca'][i],url:'/'+name+'.jpg'}))
+let slots=[],slot=0,photo,token=0,usingCover=false
+function message(){
+ return usingCover?'The full-width banner is active. Restore character cards in Gallery banner to show these cards.':'Saving makes the square crop, name and color public. It does not publish the source file.'
+}
+function updatePreview(){
+ const panel=$('.passPreview')
+ const tint=$('#tint').value
+ const [r,g,b]=tint.slice(1).match(/../g).map(s=>parseInt(s,16))
+ panel.style.background=tint
+ panel.style.color=r*.299+g*.587+b*.114<142?'#fff':'#231626'
+ $('.passPreview strong').textContent=$('#cardName').value
+ if(!photo)return
+ const [zoom,x,y]=document.querySelectorAll('.sliders input')
+ const scale=512/Math.min(photo.width,photo.height)*zoom.value/100
+ const w=photo.width*scale,h=photo.height*scale
+ x.disabled=w<513;y.disabled=h<513
+ const ctx=$('#square').getContext('2d')
+ ctx.clearRect(0,0,512,512)
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(photo,(512-w)*x.value/100,(512-h)*y.value/100,w,h)
+}
+async function setPhoto(file){
+ const id=++token
+ $('#saveCard').disabled=true
+ statusText.textContent='Loading image…'
+ try{
+  const bitmap=await createImageBitmap(await file)
+  if(id!==token){bitmap.close();return}
+  photo?.close();photo=bitmap
+  for(const slider of document.querySelectorAll('.sliders input'))slider.value=slider.defaultValue
+  updatePreview()
+  statusText.textContent=message()
+  $('#saveCard').disabled=false
+ }catch{if(id===token)statusText.textContent='Could not load this image. Please choose another one.'}
+}
+async function switchCard(i){
+ slot=i
+ const card=slots[i]
+ $('#cardName').value=card.name
+ $('#tint').value=card.tint
+ $('#restoreCard').disabled=!card.version
+ for(const [j,button] of [...$('#slots').children].entries())button.setAttribute('aria-pressed',j===i)
+ await setPhoto(card.file)
+}
+async function loadCards(i){
+ const [rows,config]=await Promise.all([api('/cards'),fetch('/banner').then(r=>r.json())])
+ usingCover=config.active
+ const loaded=await Promise.all(rows.map(async(card,j)=>{
+  const file=card?await api('/cards/'+j):await (await fetch(defaults[j].url)).blob()
+  return {...(card||defaults[j]),file}
+ }))
+ if(!portrait.open)return
+ for(const card of slots)URL.revokeObjectURL(card.url)
+ slots=loaded
+ $('#slots').replaceChildren()
+ slots.forEach((card,j)=>{
+  const btn=document.createElement('button'),img=new Image(),name=document.createElement('span')
+  card.url=URL.createObjectURL(card.file)
+  img.src=card.url;img.alt=''
+  name.textContent=card.name
+  btn.onclick=()=>switchCard(j)
+  btn.append(img,name);$('#slots').append(btn)
+ })
+ await switchCard(i)
+}
+$('#cardsBtn').onclick=async()=>{
+ portrait.showModal()
+ statusText.textContent='Loading cards…'
+ $('#saveCard').disabled=$('#restoreCard').disabled=true
+ try{await loadCards(0)}catch(e){statusText.textContent=e.message}
+}
+$('#exitPortrait').onclick=()=>portrait.close()
+portrait.onclose=()=>{
+ token++;photo?.close();photo=null
+ for(const card of slots)URL.revokeObjectURL(card.url)
+ slots=[]
+ $('#slots').replaceChildren()
+ $('#square').getContext('2d').clearRect(0,0,512,512)
+}
+$('.cardEditor').oninput=updatePreview
+$('#newPortrait').onclick=()=>$('#portraitFile').click()
+$('#portraitFile').onchange=e=>{
+ const file=e.target.files[0]
+ if(file)setPhoto(file)
+ e.target.value=''
+}
+const lazy=new IntersectionObserver(entries=>{
+ for(const {isIntersecting,target} of entries){
+  if(!isIntersecting)continue
+  lazy.unobserve(target)
+  const id=target.dataset.id
+  if(thumbs.has(id))target.src=thumbs.get(id)
+  else api('/'+id+'/thumb').then(file=>{
+   if(!thumbs.has(id))thumbs.set(id,URL.createObjectURL(file))
+   target.src=thumbs.get(id)
+  }).catch(()=>{target.alt='Unavailable'})
+ }
+},{root:$('#options'),rootMargin:'100px'})
+function findPortrait(){
+ lazy.disconnect()
+ const options=$('#options'),text=$('#portraitSearch').value.toLowerCase().trim()
+ options.replaceChildren();options.scrollTop=0
+ for(const item of items.filter(it=>it.kind==='image'&&it.state!=='uploading'&&it.title.toLowerCase().includes(text))){
+  const btn=document.createElement('button'),img=new Image()
+  img.dataset.id=item.id;img.alt=''
+  btn.title=item.title;btn.append(img,item.title)
+  btn.onclick=()=>{picker.close();setPhoto(api('/'+item.id+'/file'))}
+  options.append(btn);lazy.observe(img)
+ }
+ if(!options.childElementCount)options.textContent='No matches.'
+}
+$('#chooseRender').onclick=()=>{picker.showModal();$('#portraitSearch').value='';findPortrait()}
+$('#portraitSearch').oninput=findPortrait
+$('#closePick').onclick=()=>picker.close()
+picker.onclose=()=>lazy.disconnect()
+async function saveCard(reset){
+ const i=slot,name=$('#cardName').value.trim(),tint=$('#tint').value
+ if(!reset&&!name){statusText.textContent='Enter a name for this card.';return}
+ if(!confirm(reset?'Replace this card with the default portrait?':'Save this crop, name and color for the public character cards?'))return
+ $('#saveCard').disabled=$('#restoreCard').disabled=true
+ statusText.textContent='Saving…'
+ try{
+  if(reset)await api('/cards/'+i,'DELETE')
+  else{
+   const body=new FormData()
+   body.set('portrait',await webp($('#square')))
+   body.set('name',name);body.set('tint',tint)
+   const result=await fetch('/admin/cards/'+i,{method:'PUT',body,headers:{Authorization:'Bearer '+key},redirect:'error'})
+   if(!result.ok)throw Error((await result.json()).error||'Could not save this card.')
+  }
+  await loadCards(i)
+  statusText.textContent='Card saved. '+(usingCover?message():'Refresh the gallery to see it.')
+ }catch(err){
+  statusText.textContent=err.message
+  $('#saveCard').disabled=false
+  $('#restoreCard').disabled=!slots[i]?.version
+ }
+}
+$('#saveCard').onclick=()=>saveCard(false)
+$('#restoreCard').onclick=()=>saveCard(true)
+

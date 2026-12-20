@@ -5,7 +5,7 @@ const format=day=>new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:'s
 let all=[],list=[],kind='all',index=0
 function notice(title,message){
  status.replaceChildren()
- const star=new Image();star.src='star.svg';star.alt=''
+ const star=new Image();star.src='outlandschat.png';star.alt=''
  const h=document.createElement('h2');h.textContent=title
  status.append(star,h,message)
 }

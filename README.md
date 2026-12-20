@@ -18,3 +18,7 @@ GitHub Pages uses the main branch and the docs folder. Deploy Worker changes sep
 
 Outfit is distributed under the SIL Open Font License. See the included font license. Character artwork belongs to its respective owners.
 
+
+## Character cards
+
+In Studio choose **Portrait cards** and select a slot. Use **From renders** or **Upload image** to choose a photo, then adjust the crop, label and card color. Saving publishes the square crop when cards are active. A custom full-width banner hides saved portraits until you restore the cards. The two middle cards appear on phones. Each slot can be restored separately.

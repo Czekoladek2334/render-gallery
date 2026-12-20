@@ -19,6 +19,20 @@ try{
   picture.querySelector('source').srcset=src+'mobile'
   img.src=src+'desktop'
   hero.append(picture)
+ }else{
+  const slots=await (await fetch(api+'/cards')).json()
+  slots.forEach((card,i)=>{
+   if(!card)return
+   const frame=hero.querySelector('.p'+i)
+   const image=frame.querySelector('img')
+   image.src=api+'/cards/'+i+'?v='+encodeURIComponent(card.version)
+   const label=frame.querySelector('b')
+   label.childNodes[1].textContent=card.name
+   label.style.fontSize=Math.min(1,6.6/card.name.length)+'em'
+   frame.style.setProperty('--tint',card.tint)
+   const [r,g,b]=card.tint.slice(1).match(/../g).map(s=>parseInt(s,16))
+   frame.style.color=r*.299+g*.587+b*.114<142?'#fff':'#231626'
+  })
  }
 }catch{ /* The character cards are always available offline. */ }
 

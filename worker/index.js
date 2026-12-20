@@ -1,3 +1,36 @@
+// Each slot contains just the cropped square and its display properties.
+async function portraits(req,env,slot,isAdmin){
+  const bucket=env.MEDIA
+  if(!isAdmin && await bucket.head(coverKey))return slot?json({},404):json([])
+  if(slot===undefined){
+    check(req.method==='GET')
+    return json(await Promise.all([0,1,2,3].map(async i=>{
+      const row=await bucket.head('portrait/'+i)
+      if(!row)return null
+      const {name,tint}=row.customMetadata
+      return {name:decodeURIComponent(name),tint,version:row.etag}
+    })))
+  }
+  const key='portrait/'+slot
+  if(req.method==='DELETE'){
+    await bucket.delete(key)
+    return json({ok:true})
+  }
+  if(req.method==='PUT'){
+    check(+req.headers.get('Content-Length')>0 && +req.headers.get('Content-Length')<1500000,'Portrait too large.')
+    const data=await req.formData()
+    const name=data.get('name')?.trim(),tint=data.get('tint'),file=data.get('portrait')
+    check(name && name.length<=16 && /^#[a-fA-F0-9]{6}$/.test(tint),'Check the name and color.')
+    check(file?.type==='image/webp' && file.size>16,'Choose an image.')
+    const sig=await file.slice(0,12).text()
+    check(sig.startsWith('RIFF')&&sig.endsWith('WEBP'),'Invalid portrait.')
+    await bucket.put(key,await file.arrayBuffer(),{customMetadata:{name:encodeURIComponent(name),tint}})
+    return json({ok:true})
+  }
+  const file=await bucket.get(key)
+  check(file,'No custom portrait',404)
+  return new Response(file.body,{headers:{'Content-Type':'image/webp','Cache-Control':'no-store'}})
+}
 // Store both finished crops atomically. Private source files are never served here.
 const coverKey='cover/current'
 async function banner(req,env,view){
@@ -69,6 +102,12 @@ async function media(req,env,item,thumb) {
 async function route(req,env){
   const url=new URL(req.url),path=url.pathname,method=req.method
   if(path==='/banner' && method==='GET')return banner(req,env,url.searchParams.get('view'))
+  const portrait=/^\/(admin\/)?cards(?:\/([0-3]))?$/.exec(path)
+  if(portrait){
+    if(portrait[1])check(await owner(req,env),'Check your studio key.',401)
+    else check(method==='GET','Not found',404)
+    return portraits(req,env,portrait[2],!!portrait[1])
+  }
   const query=(sql,...args)=>env.DB.prepare(sql).bind(...args)
   if (path==='/gallery' && method==='GET'){
     const {results}=await env.DB.prepare("SELECT id,title,day,kind,thumb FROM works WHERE state='public' ORDER BY day DESC,created DESC").all()
@@ -149,7 +188,7 @@ export default {
     res.headers.set('X-Content-Type-Options','nosniff')
     res.headers.set('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
     res.headers.set('Referrer-Policy','no-referrer')
-    if(/^\/(banner|gallery|media\/)/.test(new URL(req.url).pathname)){
+    if(/^\/(banner|cards|gallery|media\/)/.test(new URL(req.url).pathname)){
       res.headers.set('Access-Control-Allow-Origin','*')
       res.headers.set('Access-Control-Expose-Headers','Content-Range, Accept-Ranges')
     }

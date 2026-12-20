@@ -7,7 +7,7 @@ dialog{max-width:min(640px,95vw);width:100%;padding:23px}dialog::backdrop{backgr
 nav strong,.between{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
 #login{position:relative;overflow:hidden;padding-top:104px}
 #login:before{content:'';position:absolute;inset:0 0 auto;height:85px;background:radial-gradient(#ffeacf36 1px,transparent 1px) 0 0/24px 24px,linear-gradient(120deg,#451b36,#912542)}
-.star{position:absolute;top:17px;font-size:0;background:url(star.svg) no-repeat center/contain;width:60px;height:60px;left:calc(50% - 30px)}
+.star{position:absolute;top:17px;font-size:0;background:url(outlandschat.png) no-repeat center/contain;width:60px;height:60px;left:calc(50% - 30px)}
 #bannerDialog{max-width:min(965px,96vw);max-height:92dvh}
 #bannerDialog h2{margin:0;font-size:26px;letter-spacing:-.03em}
 #bannerDialog h3{margin:18px 0 8px;font-size:15px}
@@ -15,9 +15,40 @@ nav strong,.between{display:flex;align-items:center;gap:8px}.between{justify-con
 #bannerStatus{color:#ffcb98;margin:16px 0 8px}
 .crops{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}
 .crops canvas{display:block;width:100%;background:#09090b;border-radius:11px}
-.crops label{display:flex;gap:12px;align-items:center;color:#ddd;font-size:13px}
-.crops input{margin:0 0 0 auto;width:62%;padding:0;accent-color:#4389ff;border:none}
-.crops input:disabled{opacity:.32}#shape{margin-left:10px;font-size:14px}
+:is(.crops,.sliders) label{display:flex;gap:12px;align-items:center;color:#ddd;font-size:13px}
+:is(.crops,.sliders) input{margin:0 0 0 auto;width:62%;padding:0;accent-color:#4389ff;border:none}
+:is(.crops,.sliders) input:disabled{opacity:.32}#shape{margin-left:10px;font-size:14px}
 article button:hover img{filter:brightness(1.13)}
 @media(max-width:680px){.crops{grid-template-columns:1fr;gap:0}#bannerDialog{padding:16px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}article small{display:block;font-size:11px}article b{margin:8px 8px 3px}article small,article label{margin-left:8px}article label{font-size:13px}header{gap:0}nav span{display:none}header h1{font-size:28px}.filters{gap:6px}.filters>*{font-size:13px;padding:9px}}
 
+#portraitDialog,#pickPortrait{width:min(94vw,760px);max-width:94vw;max-height:92dvh}
+#portraitDialog h2{margin:0;font-size:26px;letter-spacing:-.03em}
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+#slots button{background:#242427;border:2px solid transparent;display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border-radius:13px}
+#slots button[aria-pressed=true]{border-color:#60a5fa;background:#172545}
+#slots span{color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#slots img{border-radius:8px;width:42px;height:42px}
+.cardEditor{display:grid;grid-template-columns:34% 1fr;gap:28px;align-items:center;background:#101012;border:1px solid #2e2e33;border-radius:16px;padding:24px}
+.passPreview{border-radius:16px;box-shadow:0 0 0 3px #1c101c,0 0 0 6px #fff6db,0 10px 24px #0007;padding:9px 9px 4px;transform:rotate(-3deg);min-width:0}
+.passPreview canvas{width:100%;display:block;aspect-ratio:1;border-radius:9px}
+.passPreview strong{display:block;text-align:center;overflow-wrap:anywhere;letter-spacing:-.04em;font-size:19px;line-height:30px}
+.labelRow{display:grid;grid-template-columns:1fr 66px;gap:12px}
+.labelRow input{height:41px;padding:7px 10px}
+#tint{cursor:pointer;padding:3px}
+#slotStatus{margin:18px 0;color:#d4d4d8}
+#portraitSearch{flex:1}
+#options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;max-height:62dvh;overflow:auto}
+#options button{background:#09090b;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:6px}
+#options button:hover{background:#1d4ed8}
+#options img{display:block;aspect-ratio:1;object-fit:contain;width:100%;margin-bottom:5px}
+@media(max-width:680px){
+#portraitDialog,#pickPortrait{padding:15px}
+#slots button{flex-direction:column;padding:4px;gap:2px}#slots span{font-size:11px;max-width:100%}
+.cardEditor{grid-template-columns:1fr;padding:16px;gap:15px}
+.passPreview{width:130px;margin:auto;padding:5px}
+.passPreview strong{font-size:14px;line-height:18px}
+#options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cardControls .actions button{flex:1}
+}
+
+nav strong img,.star{mix-blend-mode:screen;filter:brightness(1.2)}

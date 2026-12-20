@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gallery Studio · ArcanDL</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/studio.js"></script></head>
+<link rel="icon" href="/outlandschat.png"><title>Gallery Studio · ArcanDL</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/studio.js"></script></head>
 <body>
-<nav><strong><img src="/star.svg" alt="" width="31"> ArcanDL <span>/ Studio</span></strong><a href="https://czekoladek2334.github.io/render-gallery/" target="_blank" rel="noopener">View gallery ↗</a></nav>
+<nav><strong><img src="/outlandschat.png" alt="" width="31"> ArcanDL <span>/ Studio</span></strong><a href="https://czekoladek2334.github.io/render-gallery/" target="_blank" rel="noopener">View gallery ↗</a></nav>
 <form id="login"><div class="star">✦</div><h1>Gallery Studio</h1><p>Sign in to manage your artwork.</p>
 <label>Studio key<input required type="password" id="key" autocomplete="current-password"></label>
 <button>Sign in</button><div role="alert" id="error"></div></form>
 <main hidden>
-<header><div><h1>My renders</h1><p id="count"></p></div><div class="actions"><button class="sub" id="bannerBtn">Gallery banner</button><button id="add">＋ Upload drafts</button><button class="sub" id="logout">Sign out</button></div></header>
+<header><div><h1>My renders</h1><p id="count"></p></div><div class="actions"><button class="sub" id="cardsBtn">Portrait cards</button><button class="sub" id="bannerBtn">Gallery banner</button><button id="add">＋ Upload drafts</button><button class="sub" id="logout">Sign out</button></div></header>
 <input hidden id="files" type="file" accept="image/png,image/jpeg,image/gif,image/avif,image/webp,video/mp4,video/webm" multiple>
 <div id="progress" role="status"></div>
 <div class="filters"><select id="state" aria-label="Visibility"><option value="">All renders</option><option value="draft">Private drafts</option><option value="public">Published</option><option value="uploading">Incomplete</option></select>
@@ -37,4 +37,22 @@
 <label>Top to bottom<input type="range" min="0" max="100" value="50"></label></section></div>
 </div>
 <p id="bannerStatus" role="status"></p><div class="actions"><button id="setBanner" disabled>Publish banner</button><button class="danger" id="resetBanner" hidden>Restore character cards</button></div>
-</dialog></body></html>
+</dialog><dialog id="portraitDialog" aria-labelledby="portraitsTitle">
+<div class="between"><h2 id="portraitsTitle">Portrait cards</h2><button class="sub" id="exitPortrait" aria-label="Close">×</button></div>
+<p>Choose a card to edit. Phones show the middle two cards.</p>
+<div id="slots"></div>
+<div class="cardEditor">
+<div class="passPreview"><canvas width="512" height="512" id="square"></canvas><strong></strong></div>
+<div class="cardControls">
+<div class="actions"><button id="chooseRender" class="sub">From renders</button><button id="newPortrait" class="sub">Upload image</button>
+<input type="file" id="portraitFile" hidden accept="image/png,image/webp,image/jpeg,image/avif"></div>
+<div class="labelRow"><label>Card name<input maxlength="16" id="cardName"></label><label>Color<input type="color" id="tint"></label></div>
+<section class="sliders"><label>Zoom<input type="range" min="100" max="350" value="100"></label>
+<label>Left to right<input type="range" min="0" max="100" value="50"></label>
+<label>Top to bottom<input type="range" min="0" max="100" value="50"></label></section>
+</div></div>
+<p id="slotStatus" role="status"></p>
+<div class="actions"><button id="saveCard">Save card</button><button class="danger" id="restoreCard">Restore default</button></div>
+</dialog>
+<dialog id="pickPortrait" aria-label="Choose from renders"><div class="between"><input type="search" id="portraitSearch" placeholder="Search private and public images" aria-label="Find a render"><button id="closePick" class="sub">Close</button></div><div id="options"></div></dialog>
+</body></html>
