@@ -10,3 +10,6 @@ private/
 *.mp4
 *.blend
 
+.wrangler-test-*/
+wrangler.jsonc
+Studio*.txt

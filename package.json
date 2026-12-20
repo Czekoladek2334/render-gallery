@@ -1,0 +1,19 @@
+{
+  "name": "render-gallery",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test",
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.176.0"
+  },
+  "private": true
+}

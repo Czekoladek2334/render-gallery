@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS works (
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL,
+ mime TEXT NOT NULL, bytes INTEGER NOT NULL, source TEXT,
+ state TEXT NOT NULL DEFAULT 'draft', created INTEGER NOT NULL,
+ upload TEXT, thumb INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS listing ON works(state,day DESC,created DESC);

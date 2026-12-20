@@ -14,9 +14,10 @@ function render(){
  list=all.filter(w=>(kind==='all'||kind===w.kind)&&w.title.toLowerCase().includes(text))
  if($('#order').value==='asc')list.reverse()
  if($('#order').value==='az')list.sort((a,b)=>a.title.localeCompare(b.title))
+ $('#total').textContent=list.length
  grid.replaceChildren()
  status.replaceChildren()
- if(!all.length)return notice('First works coming soon','New artwork and animations will appear here.')
+ if(!all.length)return notice('Nothing published yet','Check back soon for the first renders.')
  if(!list.length)return notice('No matches','Try another search or filter.')
  list.forEach((item,i)=>{
   const card=document.createElement('button');card.className='card'

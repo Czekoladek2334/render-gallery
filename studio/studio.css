@@ -1,0 +1,23 @@
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:auto;width:min(92%,1400px);background:#09090b;color:#fafafa;font:15px/1.5 Outfit,system-ui,sans-serif;color-scheme:dark}nav,header,.filters,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,header{justify-content:space-between;padding:25px 0}nav{border-bottom:1px solid #ffffff20}nav strong{font-size:20px}a{color:#93c5fd;text-decoration:none}
+#login,dialog{max-width:min(460px,100%);background:#18181b;border:1px solid #303037;border-radius:22px;padding:32px;color:inherit}#login{margin:11vh auto}#login button{width:100%;margin-top:22px}.star{color:#ebc0ff;font-size:32px}h1{font:800 34px/1.1 Outfit,sans-serif;letter-spacing:-.04em;margin:8px 0}p,span{color:#a1a1aa;margin:5px 0 15px}
+input,select,button{padding:11px 15px;border:1px solid #3f3f46;border-radius:11px;font:inherit;background:#101012;color:inherit;max-width:100%}button{background:#2563eb;color:#fff;font-weight:600;cursor:pointer;border:none}button:hover{filter:brightness(1.13)}button:disabled{opacity:.5;cursor:default}.sub{color:#f3eaff;background:#27272a}.danger{color:#ffb1b1;background:transparent}label{display:block;color:#ebdef8;margin-top:12px}label input{display:block;width:100%;margin-top:5px}#query{flex:1;min-width:145px}#progress,#error{color:#ffc99e;overflow-wrap:anywhere}#progress:not(:empty){padding:12px 0}.hint{font-size:14px;margin:17px 0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr));gap:16px}article{background:#18181b;border-radius:14px;overflow:hidden;padding-bottom:13px;border:1px solid #303037}article:has(:checked){border-color:#60a5fa;box-shadow:0 0 0 1px #60a5fa}article button{padding:0;text-align:left;background:transparent;display:block;width:100%;color:white}article img{width:100%;aspect-ratio:1.55;display:block;object-fit:contain;background:#0d0d10}article b{display:block;margin:11px 12px 3px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}article small{margin-left:12px;color:#a1a1aa}article label{margin:10px 12px 0;display:flex;align-items:center;gap:7px;font-size:14px}article label input{width:17px;height:17px;margin:0;accent-color:#2563eb}.public{color:#91ebbd}#more{text-align:center;padding:35px}
+dialog{max-width:min(640px,95vw);width:100%;padding:23px}dialog::backdrop{background:#060412cc}#preview{text-align:center}#preview>*{max-width:100%;max-height:42vh}#info{font-size:14px;margin:12px 0}body:has(dialog[open]){overflow:hidden}
+nav strong,.between{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
+#login{position:relative;overflow:hidden;padding-top:104px}
+#login:before{content:'';position:absolute;inset:0 0 auto;height:85px;background:radial-gradient(#ffeacf36 1px,transparent 1px) 0 0/24px 24px,linear-gradient(120deg,#451b36,#912542)}
+.star{position:absolute;top:17px;font-size:0;background:url(star.svg) no-repeat center/contain;width:60px;height:60px;left:calc(50% - 30px)}
+#bannerDialog{max-width:min(965px,96vw);max-height:92dvh}
+#bannerDialog h2{margin:0;font-size:26px;letter-spacing:-.03em}
+#bannerDialog h3{margin:18px 0 8px;font-size:15px}
+#activeBanner img{max-width:100%;max-height:32vh;display:block;margin:auto;border-radius:12px}
+#bannerStatus{color:#ffcb98;margin:16px 0 8px}
+.crops{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}
+.crops canvas{display:block;width:100%;background:#09090b;border-radius:11px}
+.crops label{display:flex;gap:12px;align-items:center;color:#ddd;font-size:13px}
+.crops input{margin:0 0 0 auto;width:62%;padding:0;accent-color:#4389ff;border:none}
+.crops input:disabled{opacity:.32}#shape{margin-left:10px;font-size:14px}
+article button:hover img{filter:brightness(1.13)}
+@media(max-width:680px){.crops{grid-template-columns:1fr;gap:0}#bannerDialog{padding:16px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}article small{display:block;font-size:11px}article b{margin:8px 8px 3px}article small,article label{margin-left:8px}article label{font-size:13px}header{gap:0}nav span{display:none}header h1{font-size:28px}.filters{gap:6px}.filters>*{font-size:13px;padding:9px}}
+
